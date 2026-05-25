@@ -1,133 +1,134 @@
 import React, { useState } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity, SafeAreaView, StatusBar } from 'react-native';
+import { Text, View, StyleSheet, TouchableOpacity, SafeAreaView, StatusBar, ScrollView } from 'react-native';
 
 function Home({ navigation }: { navigation: any }) {
-
-  // const [counter, setCounter] = useState(0);
-  // const [msg, setMsg] = useState("I am Home Component!!!");
-
-  // const incrementCounter = () => {
-  //   setCounter(counter + 1);
-  // };
-
-  // const changeMsg = () => {
-  //   setMsg("My state has changed!!!!");
-  // };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
       
-      <View style={styles.header}>
-        <Text style={styles.title}>Dashboard</Text>
-        <Text style={styles.subtitle}>Bienvenue dans votre application</Text>
-      </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Dashboard</Text>
+          <Text style={styles.subtitle}>Bienvenue dans votre application</Text>
+        </View>
 
-      <View style={styles.menuGrid}>
-        
-        <TouchableOpacity 
-          style={[styles.card, { borderLeftColor: '#4CAF50' }]} 
-          onPress={() => navigation.navigate('calculs')}
-          activeOpacity={0.7}
-        >
-          <View style={styles.iconContainer}>
-            <Text style={styles.emoji}>🧮</Text>
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Calculs</Text>
-            <Text style={styles.cardSub}>Outils de mathématiques</Text>
-          </View>
-        </TouchableOpacity>
+        <View style={styles.menuGrid}>
+          
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#4CAF50' }]} 
+            onPress={() => navigation.navigate('calculs')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>🧮</Text>
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Calculs</Text>
+              <Text style={styles.cardSub}>Outils de mathématiques</Text>
+            </View>
+          </TouchableOpacity>
 
-        {/* SECTION MISE À JOUR : Icône cohérente avec le formulaire de Login */}
-        <TouchableOpacity 
-          style={[styles.card, { borderLeftColor: '#2196F3' }]} 
-          onPress={() => navigation.navigate('ui1')}
-          activeOpacity={0.7}
-        >
-          <View style={styles.iconContainer}>
-            <Text style={styles.emoji}>🔐</Text> 
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Connexion</Text>
-            <Text style={styles.cardSub}>Accéder à votre compte</Text>
-          </View>
-        </TouchableOpacity>
+          {/* SECTION MISE À JOUR : Icône cohérente avec le formulaire de Login */}
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#2196F3' }]} 
+            onPress={() => navigation.navigate('ui1')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>🔐</Text> 
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Connexion</Text>
+              <Text style={styles.cardSub}>Accéder à votre compte</Text>
+            </View>
+          </TouchableOpacity>
 
-        <TouchableOpacity 
-          style={[styles.card, { borderLeftColor: '#FF9800' }]} 
-          onPress={() => navigation.navigate('list')}
-          activeOpacity={0.7}
-        >
-          <View style={styles.iconContainer}>
-            <Text style={styles.emoji}>📋</Text>
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Liste</Text>
-            <Text style={styles.cardSub}>Gestion des données</Text>
-          </View>
-        </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#FF9800' }]} 
+            onPress={() => navigation.navigate('list')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>📋</Text>
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Liste</Text>
+              <Text style={styles.cardSub}>Gestion des données</Text>
+            </View>
+          </TouchableOpacity>
 
-        <TouchableOpacity 
-          style={[styles.card, { borderLeftColor: '#E91E63' }]} 
-          onPress={() => navigation.navigate('media')}
-          activeOpacity={0.7}
-        >
-          <View style={styles.iconContainer}>
-            <Text style={styles.emoji}>🖼️</Text>
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Images</Text>
-            <Text style={styles.cardSub}>Galerie multimédia</Text>
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity 
-          style={[styles.card, { borderLeftColor: '#00BCD4' }]} 
-          onPress={() => navigation.navigate('weather')}
-          activeOpacity={0.7}
-        >
-          <View style={styles.iconContainer}>
-            <Text style={styles.emoji}>🌤️</Text>
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Météo</Text>
-            <Text style={styles.cardSub}>Consulter la météo</Text>
-          </View>
-        </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#E91E63' }]} 
+            onPress={() => navigation.navigate('media')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>🖼️</Text>
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Images</Text>
+              <Text style={styles.cardSub}>Galerie multimédia</Text>
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#00BCD4' }]} 
+            onPress={() => navigation.navigate('weather')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>🌤️</Text>
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Météo</Text>
+              <Text style={styles.cardSub}>Consulter la météo</Text>
+            </View>
+          </TouchableOpacity>
 
-        <TouchableOpacity 
-          style={[styles.card, { borderLeftColor: '#e94560' }]} 
-          onPress={() => navigation.navigate('movies')}
-          activeOpacity={0.7}
-        >
-          <View style={styles.iconContainer}>
-            <Text style={styles.emoji}>🎬</Text>
-          </View>
-          <View>
-            <Text style={styles.cardTitle}>Films</Text>
-            <Text style={styles.cardSub}>Rechercher des films</Text>
-          </View>
-        </TouchableOpacity>
-        
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#673AB7' }]} 
+            onPress={() => navigation.navigate('capture')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>📸</Text>
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Capture</Text>
+              <Text style={styles.cardSub}>Prendre photo/vidéo</Text>
+            </View>
+          </TouchableOpacity>
 
-      </View>
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#009688' }]} 
+            onPress={() => navigation.navigate('comm')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>💬</Text>
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Contact</Text>
+              <Text style={styles.cardSub}>Appel, SMS, Email</Text>
+            </View>
+          </TouchableOpacity>
 
-      {/* <Text style={styles.txt}>{msg}</Text>
-      <Text style={styles.txt}>{counter}</Text>
-
-      <View style={styles.view}>
-        <Button
-          title="Set Counter!!!"
-          onPress={incrementCounter}
-        />
-      </View>
-
-      <View style={styles.view}>
-        <Button
-          title="Set Message!!!"
-          onPress={changeMsg}
-        />
-      </View> */}
+          <TouchableOpacity 
+            style={[styles.card, { borderLeftColor: '#FFC107' }]} 
+            onPress={() => navigation.navigate('animations')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.iconContainer}>
+              <Text style={styles.emoji}>✨</Text>
+            </View>
+            <View>
+              <Text style={styles.cardTitle}>Animations</Text>
+              <Text style={styles.cardSub}>Zoom, Fade, Rotation</Text>
+            </View>
+          </TouchableOpacity>
+          
+        </View>
+      </ScrollView>
 
     </SafeAreaView>
   );

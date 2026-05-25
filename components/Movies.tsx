@@ -14,6 +14,7 @@ import {
   StatusBar,
   Keyboard,
   Dimensions,
+  Linking,
 } from 'react-native';
 import axios from 'axios';
 
@@ -46,6 +47,16 @@ type MovieDetail = MovieItem & {
 
 const QUICK_SEARCHES = ['Batman', 'Marvel', 'Star Wars', 'Harry Potter', 'Fast', 'James Bond'];
 
+// ─── Ouvrir YouTube ────────────────────────────────────────────
+const openYouTube = (title: string, year: string) => {
+  const query = encodeURIComponent(`${title} ${year} official trailer`);
+  const url = `https://www.youtube.com/results?search_query=${query}`;
+  Linking.openURL(url).catch(() => {
+    // Fallback: ouvrir dans le navigateur
+    Linking.openURL(`https://www.google.com/search?q=${query}+trailer+youtube`);
+  });
+};
+
 // ─── Composant principal ───────────────────────────────────────
 const Movies = ({ navigation }: { navigation: any }) => {
   const [searchText, setSearchText]       = useState('');
@@ -56,7 +67,29 @@ const Movies = ({ navigation }: { navigation: any }) => {
   const [error, setError]                 = useState<string | null>(null);
   const [searched, setSearched]           = useState(false);
   const [modalVisible, setModalVisible]   = useState(false);
+  const [favorites, setFavorites]         = useState<Set<string>>(new Set());
+  const [showFavOnly, setShowFavOnly]     = useState(false);
   const inputRef = useRef<TextInput>(null);
+
+  // ── Toggle favori ───────────────────────────────────────────
+  const toggleFavorite = (movie: MovieItem) => {
+    setFavorites(prev => {
+      const next = new Set(prev);
+      if (next.has(movie.imdbID)) {
+        next.delete(movie.imdbID);
+      } else {
+        next.add(movie.imdbID);
+      }
+      return next;
+    });
+  };
+
+  const isFavorite = (imdbID: string) => favorites.has(imdbID);
+
+  // ── Films à afficher (tous ou favoris seulement) ────────────
+  const displayedResults = showFavOnly
+    ? results.filter(m => favorites.has(m.imdbID))
+    : results;
 
   // ── Recherche films ─────────────────────────────────────────
   const searchMovies = async (query: string) => {
@@ -67,6 +100,7 @@ const Movies = ({ navigation }: { navigation: any }) => {
     setError(null);
     setResults([]);
     setSearched(true);
+    setShowFavOnly(false);
     Keyboard.dismiss();
 
     try {
@@ -112,26 +146,47 @@ const Movies = ({ navigation }: { navigation: any }) => {
   };
 
   // ── Rendu carte film ────────────────────────────────────────
-  const renderMovie = ({ item }: { item: MovieItem }) => (
-    <TouchableOpacity style={styles.card} onPress={() => openDetail(item.imdbID)} activeOpacity={0.85}>
-      <Image
-        source={{
-          uri: item.Poster !== 'N/A' ? item.Poster : 'https://via.placeholder.com/300x450/1a1a2e/ffffff?text=No+Poster',
-        }}
-        style={styles.poster}
-        resizeMode="cover"
-      />
-      <View style={styles.cardOverlay}>
+  const renderMovie = ({ item }: { item: MovieItem }) => {
+    const fav = isFavorite(item.imdbID);
+    return (
+      <TouchableOpacity style={styles.card} onPress={() => openDetail(item.imdbID)} activeOpacity={0.85}>
+        <Image
+          source={{
+            uri: item.Poster !== 'N/A'
+              ? item.Poster
+              : 'https://via.placeholder.com/300x450/1a1a2e/ffffff?text=No+Poster',
+          }}
+          style={styles.poster}
+          resizeMode="cover"
+        />
+
+        {/* Bouton favori ❤️ sur la carte */}
+        <TouchableOpacity
+          style={styles.favBtn}
+          onPress={() => toggleFavorite(item)}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Text style={[styles.favIcon, fav && styles.favIconActive]}>
+            {fav ? '❤️' : '🤍'}
+          </Text>
+        </TouchableOpacity>
+
+        {/* Badge type */}
         <View style={styles.typeBadge}>
-          <Text style={styles.typeText}>{item.Type === 'movie' ? '🎬' : item.Type === 'series' ? '📺' : '🎭'}</Text>
+          <Text style={styles.typeText}>
+            {item.Type === 'movie' ? '🎬' : item.Type === 'series' ? '📺' : '🎭'}
+          </Text>
         </View>
-      </View>
-      <View style={styles.cardInfo}>
-        <Text style={styles.cardTitle} numberOfLines={2}>{item.Title}</Text>
-        <Text style={styles.cardYear}>{item.Year}</Text>
-      </View>
-    </TouchableOpacity>
-  );
+
+        <View style={styles.cardInfo}>
+          <Text style={styles.cardTitle} numberOfLines={2}>{item.Title}</Text>
+          <Text style={styles.cardYear}>{item.Year}</Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  const favCount = favorites.size;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -162,6 +217,28 @@ const Movies = ({ navigation }: { navigation: any }) => {
           <Text style={styles.searchBtnText}>OK</Text>
         </TouchableOpacity>
       </View>
+
+      {/* ── Barre filtre Favoris ─────────────────────────── */}
+      {results.length > 0 && (
+        <View style={styles.filterBar}>
+          <TouchableOpacity
+            style={[styles.filterChip, !showFavOnly && styles.filterChipActive]}
+            onPress={() => setShowFavOnly(false)}
+          >
+            <Text style={[styles.filterChipText, !showFavOnly && styles.filterChipTextActive]}>
+              Tous ({results.length})
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.filterChip, showFavOnly && styles.filterChipActive]}
+            onPress={() => setShowFavOnly(true)}
+          >
+            <Text style={[styles.filterChipText, showFavOnly && styles.filterChipTextActive]}>
+              ❤️ Favoris ({favCount})
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* ── Suggestions rapides ──────────────────────────── */}
       {!searched && (
@@ -207,10 +284,19 @@ const Movies = ({ navigation }: { navigation: any }) => {
         </View>
       )}
 
+      {/* ── Résultats favoris vides ──────────────────────── */}
+      {!loading && showFavOnly && displayedResults.length === 0 && (
+        <View style={styles.centered}>
+          <Text style={{ fontSize: 60 }}>🤍</Text>
+          <Text style={styles.heroText}>Aucun favori</Text>
+          <Text style={styles.heroSub}>Appuyez sur 🤍 pour ajouter aux favoris</Text>
+        </View>
+      )}
+
       {/* ── Résultats ────────────────────────────────────── */}
-      {!loading && results.length > 0 && (
+      {!loading && displayedResults.length > 0 && (
         <FlatList
-          data={results}
+          data={displayedResults}
           keyExtractor={item => item.imdbID}
           renderItem={renderMovie}
           numColumns={2}
@@ -218,7 +304,9 @@ const Movies = ({ navigation }: { navigation: any }) => {
           showsVerticalScrollIndicator={false}
           columnWrapperStyle={{ justifyContent: 'space-between' }}
           ListHeaderComponent={
-            <Text style={styles.resultsCount}>{results.length} résultat(s) trouvé(s)</Text>
+            <Text style={styles.resultsCount}>
+              {displayedResults.length} résultat(s)
+            </Text>
           }
         />
       )}
@@ -238,20 +326,44 @@ const Movies = ({ navigation }: { navigation: any }) => {
                 {/* Poster */}
                 <Image
                   source={{
-                    uri: detail.Poster !== 'N/A' ? detail.Poster : 'https://via.placeholder.com/300x450/1a1a2e/ffffff?text=No+Poster',
+                    uri: detail.Poster !== 'N/A'
+                      ? detail.Poster
+                      : 'https://via.placeholder.com/300x450/1a1a2e/ffffff?text=No+Poster',
                   }}
                   style={styles.modalPoster}
                   resizeMode="cover"
                 />
 
-                {/* Rating badge */}
+                {/* Rating + Favori badges sur le poster */}
                 <View style={styles.ratingBadge}>
                   <Text style={styles.ratingText}>⭐ {detail.imdbRating} / 10</Text>
                 </View>
 
+                <TouchableOpacity
+                  style={styles.modalFavBtn}
+                  onPress={() => toggleFavorite(detail)}
+                >
+                  <Text style={styles.modalFavIcon}>
+                    {isFavorite(detail.imdbID) ? '❤️' : '🤍'}
+                  </Text>
+                  <Text style={styles.modalFavText}>
+                    {isFavorite(detail.imdbID) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                  </Text>
+                </TouchableOpacity>
+
                 <View style={styles.modalContent}>
                   <Text style={styles.modalTitle}>{detail.Title}</Text>
                   <Text style={styles.modalMeta}>{detail.Year}  •  {detail.Runtime}  •  {detail.Genre}</Text>
+
+                  {/* ── Bouton YouTube ── */}
+                  <TouchableOpacity
+                    style={styles.youtubeBtn}
+                    onPress={() => openYouTube(detail.Title, detail.Year)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={styles.youtubeBtnIcon}>▶</Text>
+                    <Text style={styles.youtubeBtnText}>Voir le trailer sur YouTube</Text>
+                  </TouchableOpacity>
 
                   <View style={styles.divider} />
 
@@ -333,6 +445,34 @@ const styles = StyleSheet.create({
   },
   searchBtnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
 
+  // ── Filtre Favoris ──
+  filterBar: {
+    flexDirection: 'row',
+    marginHorizontal: 16,
+    marginTop: 12,
+    gap: 10,
+  },
+  filterChip: {
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  filterChipActive: {
+    backgroundColor: '#e94560',
+    borderColor: '#e94560',
+  },
+  filterChipText: {
+    color: 'rgba(255,255,255,0.6)',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  filterChipTextActive: {
+    color: '#fff',
+  },
+
   // ── Chips ──
   quickSection: { marginTop: 16 },
   quickLabel: {
@@ -373,18 +513,31 @@ const styles = StyleSheet.create({
     width: '100%',
     height: CARD_WIDTH * 1.5,
   },
-  cardOverlay: {
+
+  // Bouton favori sur carte
+  favBtn: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderRadius: 14,
+    padding: 5,
+  },
+  favIcon: { fontSize: 16 },
+  favIconActive: {},
+
+  // Badge type
+  typeBadge: {
     position: 'absolute',
     top: 8,
     right: 8,
-  },
-  typeBadge: {
     backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
   typeText: { fontSize: 14 },
+
   cardInfo: { padding: 10 },
   cardTitle: {
     color: '#fff',
@@ -466,6 +619,27 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: 14,
   },
+
+  // Bouton favori dans modal
+  modalFavBtn: {
+    position: 'absolute',
+    top: 260,
+    left: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    gap: 6,
+  },
+  modalFavIcon: { fontSize: 16 },
+  modalFavText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
   modalContent: { padding: 22 },
   modalTitle: {
     color: '#fff',
@@ -473,12 +647,35 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     lineHeight: 30,
     marginBottom: 8,
-    paddingRight: 80,
   },
   modalMeta: {
     color: 'rgba(255,255,255,0.55)',
     fontSize: 13,
+    marginBottom: 16,
   },
+
+  // ── Bouton YouTube ──
+  youtubeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FF0000',
+    borderRadius: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 20,
+    gap: 10,
+    marginBottom: 4,
+  },
+  youtubeBtnIcon: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  youtubeBtnText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+
   divider: {
     height: 1,
     backgroundColor: 'rgba(255,255,255,0.1)',
